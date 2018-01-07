@@ -41,6 +41,113 @@
     // 클라이언트 실행
     mongo
     ```
-    - 실행이 되었다는 알림이 출력되지 않는다. 출력을 보려면 /var/log/mongodb/mongod.log 파일을 열면 됨
+    - 서버 명령어의 경우 실행이 되었다는 내용이 출력되지 않는다. 출력을 보려면 /var/log/mongodb/mongod.log 파일을 열면 됨
     - 데이터들은 /var/lib/mongodb 에 저장된다.
-    - 방법1 처럼 /data/db를 만들어두면 터미널에서 mongod (서버) / mongo (클라이언트) 명령어만으로 클라이언트/서버 실행 가능 
+    - 방법1 처럼 /data/db를 만들어두면 터미널에서 mongod (서버) / mongo (클라이언트) 명령어만으로 클라이언트/서버 실행 가능
+
+## 2. 기본 명령어
+- 관계형데이터베이스는 데이터베이스 생성 후 어떤 구조(schema)를 갖도록 column들을 정의하여 table을 생성하고 그 안에 row들을 추가한다.
+- 반면 MongoDB에서는 데이터베이스를 생성한 후 collection이라는 구조 안에 BSON형식으로 document들을 저장한다. BSON형식은 JSON 형식의 축약형이라고 보면 된다. schema가 없기 때문에 각 도큐멘트들끼리 같은 속성(key)을 가질 필요가 없다.
+
+### (1) db 생성
+
+: db생성 절차가 필요없다. 그냥 쓰고 싶은 db이름을 가지고
+```
+use 이름
+```
+와 같이 쓰면 된다. 해당 db에 접속한 후 db 자신을 나타낼 땐 항상 db라는 이름을 쓴다.
+
+현재 존재하는 db들의 목록을 확인하려면 다음과 같이 쓰면 된다.
+```
+show dbs;
+```
+
+### (2) 컬렉션 생성 및 insert문
+
+: 컬렉션 생성 절차가 필요하지 않다. 어떤 컬렉션에 값을 추가하겠다고 입력해주는 순간 자동으로 생성된다. insert문이나 insertMany문으로 값을 추가한다.
+```
+db.컬렉션이름.insert({ key1 : integer_value1, key2 : "string_value1", ... })
+db.컬렉션이름.insert([ 도큐멘트1, 도큐멘트2, ... ])
+```
+
+    예제) 컴퓨터공학과 친구들
+    ```
+    > use test;
+    > db.friend.insertMany([
+        {name : "Park", body : {height : 185, weight : 77 }},
+        {name : "Yoon", body : {height : 168, weight : 53 }},
+        {name : "Lee", sex : "Female", body : {height : 174, weight : 67 }}]);
+    ```
+
+### (3) 컬렉션 내용 출력
+
+: db.컬렉션.find() 문을 이용해 출력한다. 잘 정돈된 형태를 보려면 db.컬렉션.find().pretty()를 이용한다.
+```
+> db.friend.find().pretty();
+{
+	"_id" : ObjectId("5a52013c5cc5dc7b433cfbbe"),
+	"name" : "Park",
+	"body" : {
+		"height" : 185,
+		"weight" : 77
+	}
+}
+{
+	"_id" : ObjectId("5a52013c5cc5dc7b433cfbbf"),
+	"name" : "Yoon",
+	"body" : {
+		"height" : 168,
+		"weight" : 53
+	}
+}
+{
+	"_id" : ObjectId("5a52013c5cc5dc7b433cfbc0"),
+	"name" : "Lee",
+	"sex" : "Female",
+	"body" : {
+		"height" : 174,
+		"weight" : 67
+	}
+}
+```
+위와 같이 고유한 id값을 자동으로 생성해주므로 primary key같은 것이 필요없다.
+
+find문 안에 찾을 내용을 입력하여 특정 도큐먼트를 찾을 수 있다.
+```C
+> db.friend.find({sex : "Female"});
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbc0"), "name" : "Lee", "sex" : "Female", "body" : { "height" : 174, "weight" : 67 } }
+
+> db.friend.find({"body.height" : 185});
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbbe"), "name" : "Park", "body" : { "height" : 185, "weight" : 77 } }
+
+// 여러 값으로 찾기($in)
+> db.friend.find({name : {$in : ["Park", "Lee"]}});
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbbe"), "name" : "Park", "body" : { "height" : 185, "weight" : 77 } }
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbc0"), "name" : "Lee", "sex" : "Female", "body" : { "height" : 174, "weight" : 67 } }
+
+// 값의 범위를 지정하여 찾기($lt : less than, $gt : greater than)
+> db.friend.find({"body.height" : {$lt : 180}});
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbbf"), "name" : "Yoon", "body" : { "height" : 168, "weight" : 53 } }
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbc0"), "name" : "Lee", "sex" : "Female", "body" : { "height" : 174, "weight" : 67 } }
+
+// 스트링 매칭 - 내용 중 일부로 찾기($item)
+> db.friend.find({sex : /F/});
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbc0"), "name" : "Lee", "sex" : "Female", "body" : { "height" : 174, "weight" : 67 } }
+```
+
+스트링 매칭에는 여러 가지 옵션을 줄 수 있다. 참고 : https://docs.mongodb.com/manual/reference/operator/query/regex/#op._S_regex
+
+### update문
+
+: 다음과 같은 두 가지 방식이 있다.
+- db.컬렉션.update(원래 도큐먼트, 바뀐 도큐먼트);
+    ```C
+    // sex key 추가
+    db.friend.update({name : "Park"}, {name : "Park", sex : "Male"});
+    ```
+- db.컬렉션.update(원래 도큐먼트, {$set : {새로운 key:새로운 value}});
+    ```C
+    // p_language key 추가
+    db.friend.update({name : "Park"}, {$set : {p_language : ["C언어", "C++", "Java"]}});
+    ```
+### delete문
