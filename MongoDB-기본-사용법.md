@@ -63,7 +63,7 @@
 
 ## 2. 기본 명령어
 - 관계형데이터베이스는 데이터베이스 생성 후 어떤 구조(schema)를 갖도록 column들을 정의하여 table을 생성하고 그 안에 row들을 추가한다.
-- 반면 MongoDB에서는 데이터베이스를 생성한 후 collection이라는 구조 안에 BSON형식으로 document들을 저장한다. BSON형식은 JSON 형식의 축약형이라고 보면 된다. schema가 없기 때문에 각 도큐멘트들끼리 같은 속성(key)을 가질 필요가 없다.
+- 반면 NoSQL의 일종인 MongoDB에서는 데이터베이스를 생성한 후 collection이라는 구조 안에 BSON형식으로 document들을 저장한다. BSON형식은 JSON 형식의 축약형이라고 보면 된다. schema가 없기 때문에 각 도큐멘트들끼리 같은 속성(key)을 가질 필요가 없다.
 
 ### (1) db 생성
 
@@ -234,7 +234,7 @@ https://docs.mongodb.com/manual/reference/method/db.collection.remove/
 https://docs.mongodb.com/manual/reference/method/db.collection.deleteMany/
  
 ```C
-// 첫 번째로 검색되는 한명의 "Kim"만 삭제
+// justone 옵션을 이용하여 첫 번째로 검색되는 한명의 "Kim"만 삭제
 db.friend.remove({name : "Kim"}, {justone : true});
 ```
 
