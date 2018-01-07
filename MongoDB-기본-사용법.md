@@ -1,6 +1,20 @@
 # MongoDB 기본 사용법
 > 설치와 실행 부분은 Ubuntu 16.04 버전을 기준으로 작성하였다. 기본 사용법이기 때문에 관계형 데이터베이스에서 select, insert, update, delete문에 해당하는 문법만을 다루었다.
 
+## ◎ 목차
+
+- [설치 및 실행](#1-설치-및-실행)
+    - [압축파일 다운로드](#방법1-압축파일-다운로드)
+    - [터미널에서 설치](#방법2-sudo-명령어로-다운로드추천)
+
+- [기본 명령어](#2-기본-명령어)
+    - [db 생성](#1-db-생성)
+    - [insert문](#2-컬렉션-생성-및-insert문)
+    - [select문](#3-select문)
+    - [update문](#4-update문)
+    - [delete문](#5-delete문)
+---
+
 ## 1. 설치 및 실행
 - #### 방법1. 압축파일 다운로드
     Step1. https://www.mongodb.com/download-center?jmp=nav#community 에 접속하여 Ubuntu 16.04 버전의 community-server를 다운로드한다.
