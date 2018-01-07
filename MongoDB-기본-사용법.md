@@ -224,4 +224,6 @@ https://docs.mongodb.com/manual/reference/method/db.collection.deleteMany/
 db.friend.remove({name : "Kim"}, {justone : true});
 ```
 
+---
+
 참고 : https://docs.mongodb.com/
