@@ -21,8 +21,9 @@
     sudo ./mongod    # 서버 실행(sudo를 붙이지 않으면 접근 불가)
     ./mongo    # 클라이언트 실행
     ```
+---
 
-- #### 방법2. sudo 명령어로 다운로드
+- #### 방법2. sudo 명령어로 다운로드(추천)
     Step1. 다운로드
     ```C
     sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 2930ADAE8CAF5059EE73BB4B58712A2291FA4AD5
@@ -45,6 +46,8 @@
     - 데이터들은 /var/lib/mongodb 에 저장된다.
     - 방법1 처럼 /data/db를 만들어두면 터미널에서 mongod (서버) / mongo (클라이언트) 명령어만으로 클라이언트/서버 실행 가능
 
+---
+
 ## 2. 기본 명령어
 - 관계형데이터베이스는 데이터베이스 생성 후 어떤 구조(schema)를 갖도록 column들을 정의하여 table을 생성하고 그 안에 row들을 추가한다.
 - 반면 MongoDB에서는 데이터베이스를 생성한 후 collection이라는 구조 안에 BSON형식으로 document들을 저장한다. BSON형식은 JSON 형식의 축약형이라고 보면 된다. schema가 없기 때문에 각 도큐멘트들끼리 같은 속성(key)을 가질 필요가 없다.
@@ -62,6 +65,8 @@ use 이름
 show dbs;
 ```
 
+---
+
 ### (2) 컬렉션 생성 및 insert문
 
 : 컬렉션 생성 절차가 필요하지 않다. 어떤 컬렉션에 값을 추가하겠다고 입력해주는 순간 자동으로 생성된다. insert문이나 insertMany문으로 값을 추가한다.
@@ -78,6 +83,8 @@ db.컬렉션이름.insert([ 도큐멘트1, 도큐멘트2, ... ])
         {name : "Yoon", body : {height : 168, weight : 53 }},
         {name : "Lee", sex : "Female", body : {height : 174, weight : 67 }}]);
     ```
+
+---
 
 ### (3) 컬렉션 내용 출력
 
@@ -120,6 +127,10 @@ find문 안에 찾을 내용을 입력하여 특정 도큐먼트를 찾을 수 �
 > db.friend.find({"body.height" : 185});
 { "_id" : ObjectId("5a52013c5cc5dc7b433cfbbe"), "name" : "Park", "body" : { "height" : 185, "weight" : 77 } }
 
+// 도큐먼트 개수
+> db.friend.find({sex : "Male"}).count();
+1
+
 // 여러 값으로 찾기($in)
 > db.friend.find({name : {$in : ["Park", "Lee"]}});
 { "_id" : ObjectId("5a52013c5cc5dc7b433cfbbe"), "name" : "Park", "body" : { "height" : 185, "weight" : 77 } }
@@ -133,22 +144,84 @@ find문 안에 찾을 내용을 입력하여 특정 도큐먼트를 찾을 수 �
 // 스트링 매칭 - 내용 중 일부로 찾기($item)
 > db.friend.find({sex : /F/});
 { "_id" : ObjectId("5a52013c5cc5dc7b433cfbc0"), "name" : "Lee", "sex" : "Female", "body" : { "height" : 174, "weight" : 67 } }
+
+// 정렬(Ascending : 1, Descending : -1), 연산 사용 - OR 연산
+// 이름이 Park이거나 여성인 친구를 이름에 대한 오름차순으로 찾기
+> db.friend.find({$or : [{sex : /F/}, {name : "Park"}]}).sort({name : 1});
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbc0"), "name" : "Lee", "sex" : "Female", "body" : { "height" : 174, "weight" : 67 } }
+{ "_id" : ObjectId("5a52013c5cc5dc7b433cfbbe"), "name" : "Park", "sex" : "Male", "p_language" : [ "C언어", "C++", "Java" ] }
 ```
 
 스트링 매칭에는 여러 가지 옵션을 줄 수 있다. 참고 : https://docs.mongodb.com/manual/reference/operator/query/regex/#op._S_regex
 
+forEach문을 통해 for문을 구현할 수 있다. 또한 MongoDB의 명령문 내에서 Javascript의 문법을 사용할 수 있다!!!
+```
+db.friend.find().forEach(
+... function(doc) {
+...     print(doc.name + " is my friend.");
+... });
+Park is my friend.
+Yoon is my friend.
+Lee is my friend.
+```
+
+---
+ 
 ### (4) update문
 
-: 다음과 같은 두 가지 방식이 있다.
+: 어떤 key에 대한 value의 값을 변경하거나 추가하는 방법에는 다음과 같은 두 가지 방식이 있다.
 - db.컬렉션.update(원래 도큐먼트, 바뀐 도큐먼트);
     ```C
     // sex key 추가
-    db.friend.update({name : "Park"}, {name : "Park", sex : "Male"});
+    > db.friend.update({name : "Park"}, {name : "Park", sex : "Male"});
     ```
 - db.컬렉션.update(원래 도큐먼트, {$set : {새로운 key:새로운 value}});
     ```C
-    // p_language key 추가
-    db.friend.update({name : "Park"}, {$set : {p_language : ["C언어", "C++", "Java"]}});
+    // language key 추가
+    > db.friend.update({name : "Park"}, {$set : {language : ["C언어", "C++", "Java"]}});
     ```
+update문을 사용했는데 존재하지 않는 도큐먼트일 경우 기본적으로 아무것도 바뀌지 않는다. 하지만 upsert 옵션을 true로 줄 경우 update문에 쓴 내용으로 도큐먼트를 새로 삽입할 수 있다.
+```C
+> db.friend.update({name : "Kim"}, {$set : {sex : "Male"}}, {upsert : true});
+```
+find문으로 출력해보면 이름이 "Kim"이고 성별이 "Male"인 친구가 추가된 것을 확인할 수 있다.
+
+key의 값을 바꾸려면 다음과 같이 $rename 옵션을 이용하면 된다. 
+
+db.컬렉션.update(해당 도큐먼트, {$rename : {"기존 key", "바꿀 key"}});
+```C
+> db.friend.update({name : "Park"}, {$rename : {"language" : "p_language"}});
+```
+
+---
 
 ### (5) delete문
+
+: 지우는 명령에는 remove문과 delete문이 있다.
+
+- db.컬렉션.remove(지울 도큐먼트)
+```C
+db.friend.remove({name : "Kim"});
+```
+- db.컬렉션.deleteOne(지울 도큐먼트)```
+
+```C
+db.friend.deleteOne({name : "Kim"});
+```
+여러 도큐멘트를 한 번에 지우고 싶은 경우에는 다음과 같은 deleteMany문을 쓴다.
+
+db.컬렉션.deleteMany([도큐먼트1, 도큐먼트2, ...])
+
+ 
+예를들어 이름이 "Kim"인 사람들 중 일부만 지우고 싶다면 옵션을 주면 된다.
+
+옵션 참고 : 
+https://docs.mongodb.com/manual/reference/method/db.collection.remove/
+https://docs.mongodb.com/manual/reference/method/db.collection.deleteMany/
+ 
+```C
+// 첫 번째로 검색되는 한명의 "Kim"만 삭제
+db.friend.remove({name : "Kim"}, {justone : true});
+```
+
+참고 : https://docs.mongodb.com/
