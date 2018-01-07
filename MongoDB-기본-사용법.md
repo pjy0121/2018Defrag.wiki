@@ -133,7 +133,7 @@ db.컬렉션이름.insert([ 도큐멘트1, 도큐멘트2, ... ])
 ```
 위와 같이 고유한 id값을 자동으로 생성해주므로 primary key같은 것이 필요없다.
 
-find문 안에 찾을 내용을 입력하여 특정 도큐먼트를 찾을 수 있다.
+find문 안에 찾을 내용을 입력하여 특정 도큐멘트를 찾을 수 있다.
 ```C
 > db.friend.find({sex : "Female"});
 { "_id" : ObjectId("5a52013c5cc5dc7b433cfbc0"), "name" : "Lee", "sex" : "Female", "body" : { "height" : 174, "weight" : 67 } }
@@ -141,7 +141,7 @@ find문 안에 찾을 내용을 입력하여 특정 도큐먼트를 찾을 수 �
 > db.friend.find({"body.height" : 185});
 { "_id" : ObjectId("5a52013c5cc5dc7b433cfbbe"), "name" : "Park", "body" : { "height" : 185, "weight" : 77 } }
 
-// 도큐먼트 개수
+// 도큐멘트 개수
 > db.friend.find({sex : "Male"}).count();
 1
 
@@ -184,17 +184,17 @@ Lee is my friend.
 ### (4) update문
 
 : 어떤 key에 대한 value의 값을 변경하거나 추가하는 방법에는 다음과 같은 두 가지 방식이 있다.
-- db.컬렉션.update(원래 도큐먼트, 바뀐 도큐먼트);
+- db.컬렉션.update(원래 도큐멘트, 바뀐 도큐멘트);
     ```C
     // sex key 추가
     > db.friend.update({name : "Park"}, {name : "Park", sex : "Male"});
     ```
-- db.컬렉션.update(원래 도큐먼트, {$set : {새로운 key:새로운 value}});
+- db.컬렉션.update(원래 도큐멘트, {$set : {새로운 key:새로운 value}});
     ```C
     // language key 추가
     > db.friend.update({name : "Park"}, {$set : {language : ["C언어", "C++", "Java"]}});
     ```
-update문을 사용했는데 존재하지 않는 도큐먼트일 경우 기본적으로 아무것도 바뀌지 않는다. 하지만 upsert 옵션을 true로 줄 경우 update문에 쓴 내용으로 도큐먼트를 새로 삽입할 수 있다.
+update문을 사용했는데 존재하지 않는 도큐멘트일 경우 기본적으로 아무것도 바뀌지 않는다. 하지만 upsert 옵션을 true로 줄 경우 update문에 쓴 내용으로 도큐멘트를 새로 삽입할 수 있다.
 ```C
 > db.friend.update({name : "Kim"}, {$set : {sex : "Male"}}, {upsert : true});
 ```
@@ -202,7 +202,7 @@ find문으로 출력해보면 이름이 "Kim"이고 성별이 "Male"인 친구�
 
 key의 값을 바꾸려면 다음과 같이 $rename 옵션을 이용하면 된다. 
 
-db.컬렉션.update(해당 도큐먼트, {$rename : {"기존 key", "바꿀 key"}});
+db.컬렉션.update(해당 도큐멘트, {$rename : {"기존 key", "바꿀 key"}});
 ```C
 > db.friend.update({name : "Park"}, {$rename : {"language" : "p_language"}});
 ```
@@ -213,18 +213,18 @@ db.컬렉션.update(해당 도큐먼트, {$rename : {"기존 key", "바꿀 key"}
 
 : 지우는 명령에는 remove문과 delete문이 있다.
 
-- db.컬렉션.remove(지울 도큐먼트)
+- db.컬렉션.remove(지울 도큐멘트)
 ```C
 db.friend.remove({name : "Kim"});
 ```
-- db.컬렉션.deleteOne(지울 도큐먼트)```
+- db.컬렉션.deleteOne(지울 도큐멘트)```
 
 ```C
 db.friend.deleteOne({name : "Kim"});
 ```
 여러 도큐멘트를 한 번에 지우고 싶은 경우에는 다음과 같은 deleteMany문을 쓴다.
 
-db.컬렉션.deleteMany([도큐먼트1, 도큐먼트2, ...])
+db.컬렉션.deleteMany([도큐멘트1, 도큐멘트2, ...])
 
  
 예를들어 이름이 "Kim"인 사람들 중 일부만 지우고 싶다면 옵션을 주면 된다.
