@@ -137,7 +137,7 @@ find문 안에 찾을 내용을 입력하여 특정 도큐먼트를 찾을 수 �
 
 스트링 매칭에는 여러 가지 옵션을 줄 수 있다. 참고 : https://docs.mongodb.com/manual/reference/operator/query/regex/#op._S_regex
 
-### update문
+### (4) update문
 
 : 다음과 같은 두 가지 방식이 있다.
 - db.컬렉션.update(원래 도큐먼트, 바뀐 도큐먼트);
@@ -150,4 +150,5 @@ find문 안에 찾을 내용을 입력하여 특정 도큐먼트를 찾을 수 �
     // p_language key 추가
     db.friend.update({name : "Park"}, {$set : {p_language : ["C언어", "C++", "Java"]}});
     ```
-### delete문
+
+### (5) delete문
